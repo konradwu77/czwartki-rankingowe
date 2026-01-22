@@ -26,6 +26,9 @@ export const userService = {
   create: (userData) => api.post('/users', userData),
   update: (id, userData) => api.put(`/users/${id}`, userData),
   delete: (id) => api.delete(`/users/${id}`),
+  getProfile: () => api.get('/users/me'),
+  updateProfile: (data) => api.put('/users/me/profile', data),
+  changePassword: (data) => api.put('/users/me/password', data),
 };
 
 export const tournamentService = {
@@ -33,7 +36,13 @@ export const tournamentService = {
   getById: (id) => api.get(`/tournaments/${id}`),
   create: (data) => api.post('/tournaments', data),
   delete: (id) => api.delete(`/tournaments/${id}`),
+  getParticipants: (id) => api.get(`/tournaments/${id}/participants`),
+  addParticipant: (tournamentId, userId) => 
+    api.post(`/tournaments/${tournamentId}/participants`, { user_id: userId }),
+  removeParticipant: (tournamentId, userId) => 
+    api.delete(`/tournaments/${tournamentId}/participants/${userId}`),
 };
+
 
 export const matchService = {
   create: (data) => api.post('/matches', data),
@@ -45,3 +54,4 @@ export const standingsService = {
   getAll: () => api.get('/standings'),
   getBySeason: (seasonId) => api.get(`/standings/${seasonId}`),
 };
+

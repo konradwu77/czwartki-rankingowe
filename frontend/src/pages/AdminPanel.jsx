@@ -2,6 +2,8 @@ import { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { userService, tournamentService, matchService, standingsService } from '../services/api';
+import MatchMatrix from '../components/MatchMatrix';
+import TournamentParticipants from '../components/TournamentParticipants';
 import '../styles/AdminPanel.css';
 
 export default function AdminPanel() {
@@ -24,6 +26,24 @@ export default function AdminPanel() {
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+
+
+  const [selectedTournament, setSelectedTournament] = useState('');
+  const [tournamentPlayers, setTournamentPlayers] = useState([]);
+
+  useEffect(() => {
+  if (tab === 'users') fetchUsers();
+  if (tab === 'tournaments') {
+    fetchTournaments();
+    fetchSeasons();
+  }
+  if (tab === 'matches') {
+    if (selectedTournament) {
+      fetchTournamentPlayers(selectedTournament);
+    }
+  }
+}, [tab, selectedTournament]);
+
 
   useEffect(() => {
     if (user?.role !== 'admin') {
@@ -58,6 +78,19 @@ export default function AdminPanel() {
       setMessage('Error loading tournaments');
     }
   };
+
+const fetchTournamentPlayers = async (tournamentId) => {
+  try {
+    console.log('Fetching tournament:', tournamentId);
+    const response = await tournamentService.getById(tournamentId);
+    console.log('Tournament data:', response.data);
+    setTournamentPlayers(response.data.players || []);
+  } catch (error) {
+    console.error('Error fetching players:', error);
+    setMessage('Error loading players');
+  }
+};
+
 
   const fetchSeasons = async () => {
     try {
@@ -163,20 +196,66 @@ export default function AdminPanel() {
         </div>
       </header>
 
-      <nav className="admin-tabs">
-        <button
-          className={tab === 'users' ? 'active' : ''}
-          onClick={() => setTab('users')}
-        >
-          Users
-        </button>
-        <button
-          className={tab === 'tournaments' ? 'active' : ''}
-          onClick={() => setTab('tournaments')}
-        >
-          Tournaments
-        </button>
-      </nav>
+<nav className="admin-tabs">
+  <button
+    className={tab === 'users' ? 'active' : ''}
+    onClick={() => setTab('users')}
+  >
+    Users
+  </button>
+  <button
+    className={tab === 'tournaments' ? 'active' : ''}
+    onClick={() => setTab('tournaments')}
+  >
+    Tournaments
+  </button>
+  <button
+    className={tab === 'matches' ? 'active' : ''}
+    onClick={() => setTab('matches')}
+  >
+    Matches
+  </button>
+</nav>
+
+{tab === 'matches' && (
+  <section className="matches-section">
+    <h2>Macierz Meczów</h2>
+    
+    <div className="form-group">
+      <label>Turniej:</label>
+      <select
+        value={selectedTournament}
+        onChange={(e) => {
+          setSelectedTournament(e.target.value);
+        }}
+      >
+        <option value="">Wybierz turniej</option>
+        {tournaments.map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.tournament_number} - {t.season_name} ({t.tournament_date})
+          </option>
+        ))}
+      </select>
+    </div>
+
+    {selectedTournament && (
+      <>
+        <TournamentParticipants 
+          tournamentId={selectedTournament} 
+          onUpdate={setTournamentPlayers}
+        />
+        
+        {tournamentPlayers.length > 0 && (
+          <MatchMatrix tournamentId={selectedTournament} players={tournamentPlayers} />
+        )}
+
+        {tournamentPlayers.length === 0 && (
+          <p>Dodaj uczestników aby zobaczyć macierz.</p>
+        )}
+      </>
+    )}
+  </section>
+)}
 
       <main className="admin-main">
         {message && (
