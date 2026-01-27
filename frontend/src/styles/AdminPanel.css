@@ -5,7 +5,7 @@
 }
 
 .admin-header {
-  background: #2c3e50;
+  background: var(--primary);
   color: white;
   padding: 20px;
   display: flex;
@@ -35,7 +35,7 @@
 
 .admin-tabs button.active {
   color: #2c3e50;
-  border-bottom-color: #667eea;
+  border-bottom-color: var(--primary);
 }
 
 .admin-main {
@@ -90,7 +90,7 @@
 .admin-form button {
   width: 100%;
   padding: 12px;
-  background: #667eea;
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 5px;
@@ -100,7 +100,7 @@
 }
 
 .admin-form button:hover:not(:disabled) {
-  background: #764ba2;
+  background: var(--primary-hover);
 }
 
 .admin-table {
@@ -113,7 +113,7 @@
 }
 
 .admin-table thead {
-  background: #34495e;
+  background: var(--primary);
   color: white;
 }
 

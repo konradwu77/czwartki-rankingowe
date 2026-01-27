@@ -5,7 +5,7 @@
 }
 
 .dashboard-header {
-  background: #2c3e50;
+  background: var(--primary);
   color: white;
   padding: 20px;
   display: flex;
@@ -75,7 +75,7 @@
 }
 
 .standings-table thead {
-  background: #34495e;
+  background: var(--primary);
   color: white;
 }
 
